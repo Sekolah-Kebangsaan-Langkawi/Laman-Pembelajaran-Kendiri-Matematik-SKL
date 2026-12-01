@@ -51,5 +51,41 @@
 <script src="js/app2.js"></script>
 <script src="js/app3.js"></script>
 <script src="js/sync.js"></script>
+<script>(function(){try{
+if(document.getElementById('skl-menu-host'))return;
+var P='https://sekolah-kebangsaan-langkawi.github.io/LAMAN-PEMBELAJARAN-KENDIRI-SK-LANGKAWI/';
+var S=[['bm','📖','Bahasa Melayu','https://panitia-bahasa-melayu-sk-langkawi.github.io/Laman-Pembelajaran-kendiri-Bahasa-Melayu-SK-Langkawi/'],['en','🔤','English','https://norazhanahrabion-cmd.github.io/ENGLISH-IS-FUN-/'],['sn','🔬','Sains','https://sekolah-kebangsaan-langkawi.github.io/Laman-Pembelajaran-Kendiri-Sains-SK-Langkawi/'],['mat','🧮','Matematik','https://sekolah-kebangsaan-langkawi.github.io/Laman-Pembelajaran-Kendiri-Matematik-SKL/'],['sj','🏛️','Sejarah','https://norazhanahrabion-cmd.github.io/Laman-Pembelajaran-Kendiri-Sejarah-SK/'],['pi','🕌','Pendidikan Islam','https://panitia-pendidikan-islam-sk-langkawi.github.io/Laman-Pembelajaran-Kendiri-Pendidikan-Islam-SK-Langkawi/']];
+var CUR='mat';
+var host=document.createElement('div');host.id='skl-menu-host';
+host.style.cssText='display:block;position:relative;z-index:2147483000';
+var r=host.attachShadow({mode:'open'});
+var items='<a class="home" href="'+P+'"><span>🏠</span> Laman Utama SK Langkawi</a>';
+S.forEach(function(s){items+='<a href="'+s[3]+'"'+(s[0]===CUR?' class="cur" aria-current="page"':'')+'><span>'+s[1]+'</span> '+s[2]+(s[0]===CUR?' <em>(sedang dibuka)</em>':'')+'</a>';});
+r.innerHTML='<style>'
++':host{all:initial}*{box-sizing:border-box}'
++'.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#14257a;color:#fff;padding:6px 10px;min-height:42px;font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-bottom:3px solid #ffd400}'
++'.bar a.top{color:#fff;text-decoration:none;display:flex;align-items:center;gap:6px;padding:6px 4px;border-radius:8px}'
++'.bar a.top:hover,.bar a.top:focus-visible{background:rgba(255,255,255,.14);outline:none}'
++'button{font:inherit;background:#ffd400;color:#14257a;border:0;border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}'
++'button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}'
++'.wrap{position:relative}'
++'.menu{display:none;position:absolute;right:8px;top:calc(100% + 2px);width:min(290px,calc(100vw - 16px));background:#fff;color:#14257a;border:3px solid #14257a;border-radius:16px;box-shadow:5px 5px 0 rgba(20,37,122,.55);padding:6px;font:700 15px/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}'
++'.menu.on{display:block}'
++'.menu a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#14257a;text-decoration:none}'
++'.menu a:hover,.menu a:focus-visible{background:#fff3b0;outline:none}'
++'.menu a.home{background:#ffd400;margin-bottom:4px}'
++'.menu a.cur{background:#e8ecff}.menu em{font-weight:500;font-style:normal;font-size:12px;opacity:.75}'
++'.menu span{font-size:20px;width:26px;text-align:center}'
++'@media print{:host{display:none}}'
++'</style><div class="wrap"><div class="bar"><a class="top" href="'+P+'">🏠 <span>Laman Utama SK Langkawi</span></a>'
++'<button type="button" aria-haspopup="true" aria-expanded="false" id="b">☰ Subjek</button></div><div class="menu" id="m" role="menu">'+items+'</div></div>';
+var b=r.getElementById('b'),m=r.getElementById('m');
+function set(o){m.classList.toggle('on',o);b.setAttribute('aria-expanded',o?'true':'false');}
+b.addEventListener('click',function(e){e.stopPropagation();set(!m.classList.contains('on'));});
+document.addEventListener('click',function(){set(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
+if(location.hash==='#skl-menu-test')set(true);
+document.body.insertBefore(host,document.body.firstChild);
+}catch(e){}})();</script>
 </body>
 </html>
