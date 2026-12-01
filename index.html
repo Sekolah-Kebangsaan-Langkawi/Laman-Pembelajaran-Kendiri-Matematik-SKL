@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematik SK — Laman Pembelajaran Kendiri SK Langkawi</title>
+<meta name="description" content="Pembelajaran kendiri Matematik Tahun 1–6 mengikut DSKP KSSR Semakan 2017: penerangan, video, latihan, sifir, permainan, UPSA/UASA dan analisis.">
+<meta name="theme-color" content="#6c4bd8">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <button class="hamb" data-act="menu" aria-label="Menu">☰</button>
+  <a class="brand" href="#/"><span>🦸</span> Matematik SK</a>
+  <select id="yrSel" aria-label="Pilih tahun"></select>
+  <button id="btnMusic" class="ic" data-act="music" title="Muzik latar" aria-label="Muzik">🎵</button>
+  <div id="navwrap">
+    <nav id="nav">
+      <a data-v="utama" href="#/">🏠 Utama</a>
+      <a data-v="belajar" href="#/belajar">📖 Belajar</a>
+      <a data-v="laluan" href="#/laluan">🧭 Laluan Saya</a>
+      <a data-v="latihan" href="#/latihan">✏️ Latihan</a>
+      <a data-v="sifir" href="#/sifir">✖️ Sifir</a>
+      <a data-v="main" href="#/main">🎮 Permainan</a>
+      <a data-v="upsa" href="#/upsa">📝 UPSA/UASA</a>
+      <a data-v="analisis" href="#/analisis">📊 Analisis</a>
+      <a data-v="profil" href="#/profil">⚙️ Profil</a>
+      <a id="portal" class="exit" href="#">⬅ Keluar ke Portal</a>
+    </nav>
+  </div>
+</header>
+<main id="app"><p style="padding:2rem;text-align:center">Memuatkan…</p></main>
+<div id="vid" class="vid" role="dialog" aria-label="Video penerangan">
+  <div class="vbox">
+    <div class="vtop"><b id="vh"></b><button class="ic" data-act="vclose" aria-label="Tutup">✖</button></div>
+    <div class="vstage" id="vb"></div>
+    <div class="vprog" data-act="vjump"><i id="vbar"></i></div>
+    <div class="vctl"><button class="ic" data-act="vprev" aria-label="Sebelum">⏮</button><button class="ic big" id="vplay" data-act="vplay">⏸</button><button class="ic" data-act="vnext" aria-label="Seterusnya">⏭</button><button class="ic" id="vtts" data-act="vtts" title="Suara pencerita">🔊</button><small id="vcount"></small></div>
+  </div>
+</div>
+<div id="dlg"></div>
+<footer class="foot">Matematik SK Tahun 1–6 · DSKP KSSR Semakan 2017 · Laman Pembelajaran Kendiri SK Langkawi</footer>
+<script src="js/util.js"></script>
+<script src="js/gens_num.js"></script>
+<script src="js/gens_frac.js"></script>
+<script src="js/gens_geo.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/topics.js"></script>
+<script src="js/exam.js"></script>
+<script src="js/app.js"></script>
+<script src="js/app2.js"></script>
+<script src="js/app3.js"></script>
+<script src="js/sync.js"></script>
+</body>
+</html>
