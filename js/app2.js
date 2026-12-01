@@ -344,7 +344,7 @@
 
   // =============== PROFIL ===============
   A.views.profil = function () {
-    A.render('<h2 class="pt">⚙️ Profil &amp; tetapan</h2><div class="card"><label>Nama murid<br><input id="pn" value="' + esc(S.nama) + '" placeholder="Nama (pilihan)"></label><label>Kelas<br><input id="pk" value="' + esc(S.kelas) + '" placeholder="cth. 4 Bestari"></label><button class="btn" data-act="saveProfil">Simpan</button></div><div class="card"><label class="tg"><input type="checkbox" id="psfx"' + (S.sfx ? ' checked' : '') + '> Bunyi kesan (betul / salah)</label><label class="tg"><input type="checkbox" id="pmu"' + (S.music ? ' checked' : '') + '> Muzik latar</label></div><div class="card"><p class="mut">Data kemajuan disimpan dalam pelayar ini sahaja.</p><button class="btn ghost" data-act="wipe">🗑 Padam semua data saya</button></div><div class="card"><a class="btn ghost" href="#/guru">👩‍🏫 Ruang Guru</a></div>');
+    A.render('<h2 class="pt">⚙️ Profil &amp; tetapan</h2><div class="card"><label>Nama murid<br><input id="pn" value="' + esc(S.nama) + '" placeholder="Nama (pilihan)"></label><label>Kelas<br><input id="pk" value="' + esc(S.kelas) + '" placeholder="cth. 4 Bestari"></label><button class="btn" data-act="saveProfil">Simpan</button></div><div class="card"><label class="tg"><input type="checkbox" id="psfx"' + (S.sfx ? ' checked' : '') + '> Bunyi kesan (betul / salah)</label><label class="tg"><input type="checkbox" id="pmu"' + (S.music ? ' checked' : '') + '> Muzik latar</label></div><div class="card"><h3>🔊 Suara pencerita</h3><p class="mut">Pilih suara untuk video penerangan. Pilih suara <b>Melayu</b> atau <b>Indonesia</b> supaya sebutan betul. Suara bahasa lain akan berloghat asing.</p><div id="vlist"></div></div><div class="card"><p class="mut">Data kemajuan disimpan dalam pelayar ini sahaja.</p><button class="btn ghost" data-act="wipe">🗑 Padam semua data saya</button></div><div class="card"><a class="btn ghost" href="#/guru">👩‍🏫 Ruang Guru</a></div>'); A.fillVoices();
     $('#psfx').onchange = function () { S.sfx = this.checked; A.save(); }; $('#pmu').onchange = function () { A.music(this.checked); };
   };
   A.act.saveProfil = function () { S.nama = $('#pn').value.trim().slice(0, 40); S.kelas = $('#pk').value.trim().slice(0, 20); A.save(); A.alert('Disimpan.'); };
@@ -359,4 +359,23 @@
     $('#portal').href = A.OBOR; if (S.music) { document.body.addEventListener('click', function f() { A.music(true); document.body.removeEventListener('click', f); }); $('#btnMusic').classList.add('on'); }
     A.route();
   });
+
+  A.fillVoices = function () {
+    var box = document.getElementById('vlist'); if (!box) return;
+    if (!('speechSynthesis' in window)) { box.innerHTML = '<p class="mut">Pelayar ini tidak menyokong suara.</p>'; return; }
+    var vs = speechSynthesis.getVoices();
+    if (!vs.length) { box.innerHTML = '<p class="mut">Memuatkan senarai suara…</p>'; speechSynthesis.onvoiceschanged = function () { A.fillVoices(); }; setTimeout(function () { var b = document.getElementById('vlist'); if (b && !speechSynthesis.getVoices().length) b.innerHTML = '<p class="mut">Tiada suara ditemui pada peranti ini. Pasang suara dalam tetapan telefon (Text-to-speech), kemudian buka semula laman ini.</p>'; }, 2000); return; }
+    var rank = function (x) { return /^ms([-_]|$)/i.test(x.lang) ? 0 : /^id([-_]|$)/i.test(x.lang) ? 1 : 2; };
+    var list = vs.slice().sort(function (a, b) { return rank(a) - rank(b) || a.name.localeCompare(b.name); });
+    var cur = A.malayVoice(), curURI = S.voice && vs.some(function (x) { return x.voiceURI === S.voice; }) ? S.voice : '';
+    var h = '<label>Suara<br><select id="vsel"><option value="">Automatik (Melayu / Indonesia)</option>' + list.map(function (x) { var r = rank(x); return '<option value="' + esc(x.voiceURI) + '"' + (x.voiceURI === curURI ? ' selected' : '') + '>' + (r === 0 ? '⭐ Melayu · ' : r === 1 ? '⭐ Indonesia · ' : '') + esc(x.name) + ' (' + esc(x.lang) + ')</option>'; }).join('') + '</select></label>';
+    h += '<p class="mut"><small>' + (cur ? 'Suara digunakan sekarang: <b>' + esc(cur.name) + '</b> (' + esc(cur.lang) + ')' : 'Belum ada suara Melayu/Indonesia. Pilih satu suara di atas, atau pasang suara Melayu dalam tetapan telefon.') + '</small></p><button class="btn ghost" data-act="testVoice">▶️ Cuba suara</button>';
+    box.innerHTML = h;
+    document.getElementById('vsel').onchange = function () { S.voice = this.value; A.save(); A.fillVoices(); };
+  };
+  A.act.testVoice = function () {
+    if (!('speechSynthesis' in window)) return;
+    var v = A.malayVoice(); if (!v) { var sel = document.getElementById('vsel'); return A.alert('Pilih satu suara dahulu.'); }
+    speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance('Hai kawan! Hari ini kita belajar Matematik. Jom!'); u.voice = v; u.lang = v.lang; u.rate = .85; speechSynthesis.speak(u);
+  };
 })();

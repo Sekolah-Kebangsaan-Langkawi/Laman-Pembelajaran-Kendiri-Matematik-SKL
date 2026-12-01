@@ -164,6 +164,7 @@
   var V = { sc: [], i: 0, play: false, tts: false, tm: null, id: null };
   A.malayVoice = function () {
     var vs = speechSynthesis.getVoices();
+    if (S.voice) { var pick = vs.filter(function (x) { return x.voiceURI === S.voice; })[0]; if (pick) return pick; }
     return vs.filter(function (x) { return /^ms([-_]|$)/i.test(x.lang); })[0] || vs.filter(function (x) { return /^id([-_]|$)/i.test(x.lang); })[0] || null;
   };
   function say(h) {
@@ -202,7 +203,7 @@
     var next = function () { if (V.i < V.sc.length - 1) { V.i++; vShow(); } else { V.play = false; S.done[V.id] = 1; A.save(); vShow(); } };
     if (V.tts && 'speechSynthesis' in window) {
       var v = A.malayVoice();
-      if (!v) { V.tts = false; $('#vtts').classList.remove('on'); A.alert('Peranti ini tidak mempunyai suara bahasa Melayu atau Indonesia, jadi suara dimatikan supaya tidak disebut dalam loghat Inggeris. Cuba pasang suara Melayu/Indonesia dalam tetapan telefon (Text-to-speech), atau baca teks sahaja.'); V.tm = setTimeout(next, vTime(sc)); return; }
+      if (!v) { V.tts = false; $('#vtts').classList.remove('on'); A.alert('Peranti ini tidak mempunyai suara bahasa Melayu atau Indonesia, jadi suara dimatikan supaya tidak disebut dalam loghat Inggeris. Anda boleh pilih suara lain di Profil &gt; Suara pencerita, atau pasang suara Melayu/Indonesia dalam tetapan telefon (Text-to-speech), atau baca teks sahaja.'); V.tm = setTimeout(next, vTime(sc)); return; }
       var u = new SpeechSynthesisUtterance(say(sc.say)); u.voice = v; u.lang = v.lang; u.rate = .85;
       var idx = V.i; u.onend = function () { if (V.play && V.i === idx) V.tm = setTimeout(next, 900); };
       u.onerror = function () { if (V.play && V.i === idx) V.tm = setTimeout(next, vTime(sc)); };
