@@ -103,6 +103,7 @@
     var tl = Object.keys(by).map(function (id) { return { s: CURRICULUM.find(id), p: pc(by[id].ok, by[id].n), x: by[id] }; }).sort(function (a, b) { return a.p - b.p; });
     var h = '<div class="card"><h3>' + (NAMA ? esc(NAMA) + ' · ' : '') + 'Murid (' + rows.length + ') · Tahun ' + y + '</h3><p class="mut">Tekan nama murid untuk lihat jawapan sebenar mereka.</p><div class="tblwrap"><table class="jsu"><tr><th>Nama</th><th>Kelas</th><th>Soalan</th><th>% betul</th><th>Terakhir</th></tr>' + rows.map(function (r) { var last = GURU[r.i].log.length ? new Date(Math.max.apply(null, GURU[r.i].log.map(function (e) { return e.t; }))).toLocaleDateString('ms-MY') : '-'; return '<tr><td><a href="#" data-act="gpupil" data-i="' + r.i + '">' + esc(r.nama) + '</a></td><td>' + esc(r.kelas) + '</td><td>' + r.ag.n + '</td><td class="' + cls(r.p) + '">' + (r.p == null ? '-' : r.p + '%') + '</td><td>' + last + '</td></tr>'; }).join('') + '</table></div></div>';
     h += '<div class="card"><h3>Topik paling lemah (kelas): perlu ditekankan</h3>' + (tl.length ? '<div class="tblwrap"><table class="jsu"><tr><th>Topik</th><th>% betul</th><th>Murid lemah</th><th>Soalan</th></tr>' + tl.slice(0, 15).map(function (t) { return '<tr><td>' + t.s.unit + ' › ' + t.s.n + '</td><td class="' + cls(t.p) + '"><b>' + t.p + '%</b></td><td>' + t.x.weak + ' / ' + t.x.pupils + '</td><td>' + t.x.n + '</td></tr>'; }).join('') + '</table></div>' : '<p>Tiada data untuk Tahun ' + y + '.</p>') + '</div>';
+    h += '<div class="card noprint"><h3>⬇ Muat turun</h3><p class="mut">CSV boleh dibuka dalam Excel. Untuk PDF, tekan Cetak dan pilih <b>Simpan sebagai PDF</b>.</p><div class="cta"><button class="btn" data-act="gcsvKelas">📄 Rumusan kelas (CSV)</button><button class="btn ghost" data-act="gcsvJawab">📄 Semua jawapan murid (CSV)</button><button class="btn ghost" data-act="gprint">🖨 Cetak / PDF rumusan kelas</button></div></div>';
     if (CRED) h += '<div class="card"><h3>Pengurusan data</h3><p class="mut">Padam data jika murid berpindah atau tahun persekolahan tamat.</p><button class="btn ghost" data-act="gpadamKelas">🗑 Padam seluruh kelas</button></div>';
     out.innerHTML = h;
   }
@@ -124,8 +125,38 @@
       var q; try { q = qOf(e); } catch (x) { q = null; } if (!q) return; var sub = CURRICULUM.find(e.s), nm = sub ? sub.n : e.s;
       h += '<details class="rv ' + (e.ok ? 'good' : 'bad') + '" data-ok="' + (e.ok ? 1 : 0) + '"><summary>' + (e.ok ? '✅' : '❌') + ' ' + new Date(e.t).toLocaleDateString('ms-MY') + ' · ' + esc(nm) + ' · ' + (e.src === 'ex' ? 'UPSA/UASA' : e.src === 'saring' ? 'Saringan' : 'Latihan') + ' · jawapan: <b>' + (e.v === '' ? 'tidak dijawab' : esc(A.mine(q, e.v))) + '</b></summary><div class="qtext">' + q.q + '</div><div class="cmp">Jawapan murid: <b>' + (e.v === '' ? 'tidak dijawab' : esc(A.mine(q, e.v))) + '</b> · Jawapan betul: <b>' + U.ansText(q) + '</b>' + (e.e ? '<br>Jenis silap: ' + esc(e.e) : '') + '</div>' + A.working(q) + '</details>';
     });
-    A.render(h + '</div><p class="mut">Hanya soalan yang dijawab selepas kemas kini ini menyimpan jawapan sebenar murid.</p>' + (CRED ? '<div class="card"><button class="btn ghost" data-act="gpadam" data-i="' + t.getAttribute('data-i') + '">🗑 Padam data murid ini</button></div>' : ''));
+    A.render(h + '</div><div class="card noprint"><h3>⬇ Muat turun murid ini</h3><div class="cta"><button class="btn" data-act="gcsvMurid" data-i="' + t.getAttribute('data-i') + '">📄 Jawapan murid (CSV)</button><button class="btn ghost" data-act="gprint">🖨 Cetak / PDF rumusan murid</button></div></div><p class="mut">Hanya soalan yang dijawab selepas kemas kini ini menyimpan jawapan sebenar murid.</p>' + (CRED ? '<div class="card"><button class="btn ghost" data-act="gpadam" data-i="' + t.getAttribute('data-i') + '">🗑 Padam data murid ini</button></div>' : ''));
   };
+
+  function csvCell(v) { v = v == null ? '' : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function csvSave(name, rows) {
+    var txt = '﻿' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+    var url = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+  function fname(x) { return String(x || 'kelas').replace(/[^A-Za-z0-9-]+/g, '_'); }
+  function answerRows(o) {
+    var out = [];
+    o.log.filter(function (e) { return e.v != null && (e.xk || (e.i != null && e.i >= 0)); }).sort(function (a, b) { return a.t - b.t; }).forEach(function (e) {
+      var q; try { q = qOf(e); } catch (x) { q = null; } if (!q) return; var sub = CURRICULUM.find(e.s);
+      var ans = e.v === '' ? 'tidak dijawab' : A.plain(A.mine(q, e.v)), tepat = ''; try { tepat = A.plain(U.ansText(q)); } catch (x) { }
+      out.push([o.nama, o.kelas, new Date(e.t).toLocaleDateString('ms-MY'), 'Tahun ' + (sub ? sub.y : e.y), sub ? sub.unit + ' > ' + sub.n : e.s, e.src === 'ex' ? 'UPSA/UASA' : e.src === 'saring' ? 'Saringan' : 'Latihan', e.ok ? 'Betul' : 'Salah', ans, tepat]);
+    }); return out;
+  }
+  var AH = ['Nama', 'Kelas', 'Tarikh', 'Tahun', 'Topik', 'Sumber', 'Keputusan', 'Jawapan murid', 'Jawapan betul'];
+  A.act.gcsvKelas = function () {
+    var rows = [['Nama', 'Kelas', 'Soalan dijawab', 'Betul', '% betul', 'Topik lemah (kurang 60%)', 'UPSA/UASA', 'Aktiviti terakhir']];
+    GURU.forEach(function (o) {
+      var ag = A.aggregate(o.log, 0), weak = Object.keys(ag.by).map(function (id) { var x = ag.by[id]; return { s: CURRICULUM.find(id), p: pc(x.ok, x.n), n: x.n }; }).filter(function (w) { return w.s && w.n >= 3 && w.p < 60; }).sort(function (a, b) { return a.p - b.p; }).slice(0, 5).map(function (w) { return 'T' + w.s.y + ' ' + w.s.n + ' (' + w.p + '%)'; }).join('; ');
+      var ex = Object.keys(o.ex || {}).map(function (k) { var r = o.ex[k]; return 'T' + r.y + ' ' + r.jenis + ' set ' + r.set + ': ' + r.score + '/' + r.total; }).join('; ');
+      var last = o.log.length ? new Date(Math.max.apply(null, o.log.map(function (e) { return e.t; }))).toLocaleDateString('ms-MY') : '';
+      rows.push([o.nama, o.kelas, ag.n, ag.ok, pc(ag.ok, ag.n) == null ? '' : pc(ag.ok, ag.n), weak, ex, last]);
+    });
+    csvSave('rumusan_' + fname(CRED && CRED.kod) + '.csv', rows);
+  };
+  A.act.gcsvJawab = function () { var rows = [AH]; GURU.forEach(function (o) { rows = rows.concat(answerRows(o)); }); csvSave('jawapan_' + fname(CRED && CRED.kod) + '.csv', rows); };
+  A.act.gcsvMurid = function (t) { var o = GURU[+t.getAttribute('data-i')]; csvSave('jawapan_' + fname(o.nama) + '.csv', [AH].concat(answerRows(o))); };
+  A.act.gprint = function () { window.print(); };
   A.act.gback = function () { A.route(); };
   A.act.gfilter = function (t) { var f = t.getAttribute('data-f'); [].forEach.call(document.querySelectorAll('#gans details'), function (d) { d.style.display = (f === 'bad' && d.getAttribute('data-ok') === '1') ? 'none' : ''; }); };
   A.act.gpadam = function (t) { var o = GURU[+t.getAttribute('data-i')]; A.confirm('Padam semua data ' + esc(o.nama) + ' daripada pangkalan data? Tindakan ini tidak boleh dibatalkan.', function () { rpc('mtk_guru_padam', { p_kod: CRED.kod, p_pass: CRED.pass, p_murid: o.nama }).then(function (j) { if (j && j.ok) { GURU.splice(+t.getAttribute('data-i'), 1); A.route(); } else A.alert(esc((j && j.m) || 'Gagal.')); }).catch(function () { A.alert(esc(NETERR)); }); }); };
