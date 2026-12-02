@@ -184,7 +184,7 @@
   G.oddeven = function (r, L, p) {
     var mx = p.max || 100, even = r.chance(.5), ans, wr = [], s = {};
     ans = r.int(1, mx); while ((ans % 2 === 0) !== even) ans = r.int(1, mx);
-    while (wr.length < 3) { var x = r.int(1, mx); if (((x % 2 === 0) !== even) === false && !s[x] && x !== ans) { s[x] = 1; wr.push(N(x)); } }
+    while (wr.length < 3) { var x = r.int(1, mx); if ((x % 2 === 0) !== even && !s[x] && x !== ans) { s[x] = 1; wr.push(N(x)); } }
     return MC(r, 'Antara nombor berikut, yang manakah nombor <b>' + (even ? 'genap' : 'ganjil') + '</b>?', N(ans), wr, [
       'Nombor genap berakhir dengan 0, 2, 4, 6 atau 8. Nombor ganjil berakhir dengan 1, 3, 5, 7 atau 9.',
       'Lihat angka terakhir setiap pilihan. Nombor <b>' + N(ans) + '</b> berakhir dengan ' + (ans % 10) + ', maka ia nombor ' + (even ? 'genap' : 'ganjil') + '.'
