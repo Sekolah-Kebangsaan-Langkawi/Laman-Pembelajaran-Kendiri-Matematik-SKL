@@ -352,6 +352,8 @@
   };
 
   var GOODS = [['sebuah buku', 450], ['sebatang pensel', 120], ['sebuah pemadam', 90], ['seketul roti', 250], ['sebotol air', 180], ['sebuah penggaris', 160], ['sebungkus nasi lemak', 300], ['sebiji epal', 135], ['sebuah topi', 1250], ['sepasang kasut', 4950]];
+  var MIDGOODS = [['sebuah beg sekolah', 8500], ['sepasang kasut', 12000], ['sebuah jam tangan', 15000]];
+  var BIGGOODS = [['sebuah telefon', 85000], ['sebuah komputer riba', 250000], ['sebuah televisyen', 320000], ['sebuah peti sejuk', 180000]];
   function moneyAmt(r, L, hiRM) { // sen
     var step = L === 1 ? 100 : 5; var base = r.int(1, Math.max(2, hiRM)) * 100 + (L === 1 ? 0 : r.int(0, 19) * 5);
     return base;
@@ -369,7 +371,7 @@
       return Q('<b class="big">' + U.RM(x) + ' &minus; ' + U.RM(y) + ' = ?</b>', A.n(res / 100), ['Susun menegak dengan titik perpuluhan sebaris. Wang lebih besar di atas.', rows(x, y, '&minus;', res), 'Tolak seperti nombor bulat: ' + N(x) + ' &minus; ' + N(y) + ' = ' + N(res) + ' sen.', 'Jawapan: <b>' + U.RM(res) + '</b>.'], { skill: 'wang', fix: 2, hint: 'Pinjam dari lajur sebelah jika perlu.' });
     }
     if (kind === 'mul') {
-      var u = moneyAmt(r, 2, Math.max(2, Math.floor(hi / 10))), k = r.int(2, L === 3 ? 12 : 9), tot2 = u * k, it = r.pick(GOODS);
+      var u = moneyAmt(r, 2, Math.max(2, Math.floor(hi / 10))), k = r.int(2, L === 3 ? 12 : 9), tot2 = u * k, it = r.pick(u > 20000 ? BIGGOODS : u > 5000 ? MIDGOODS : GOODS);
       return Q(P[0] + ' membeli ' + k + ' ' + it[0].replace(/^se\w+ /, '') + '. Harga satu ialah ' + U.RM(u) + '. Berapakah jumlah yang perlu dibayar?', A.n(tot2 / 100), ['Harga 1 = ' + U.RM(u) + ' = ' + N(u) + ' sen. Bilangan = ' + k + '.', 'Jumlah = ' + N(u) + ' &times; ' + k + ' = ' + N(tot2) + ' sen.', 'Tukar ke RM: <b>' + U.RM(tot2) + '</b>.'], { skill: 'wang', fix: 2, hint: 'Darab harga satu dengan bilangan.' });
     }
     if (kind === 'div') {

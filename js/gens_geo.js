@@ -118,8 +118,8 @@
   G.nonstd = function (r, L, p) {
     var kinds = [['panjang', 'klip kertas', 'pensel', 'pemadam', 'lebih panjang'], ['jisim', 'biji guli', 'epal', 'oren', 'lebih berat'], ['isi padu', 'cawan', 'jag', 'botol', 'lebih banyak muat']], k = r.pick(kinds), a = r.int(4, 15), b = r.int(1, a - 2);
     var ask = r.pick(['diff', 'sum']);
-    if (ask === 'diff') return Q('Panjang/ukuran ' + k[2] + ' ialah <b>' + a + ' ' + k[1] + '</b>. ' + k[3][0].toUpperCase() + k[3].slice(1) + ' ialah <b>' + b + ' ' + k[1] + '</b>. Berapa ' + k[1] + ' ' + k[2] + ' ' + k[4] + ' daripada ' + k[3] + '?', A.n(a - b), ['Bandingkan: ' + a + ' ' + k[1] + ' lebih daripada ' + b + ' ' + k[1] + '.', 'Beza = ' + a + ' &minus; ' + b + ' = <b>' + (a - b) + '</b> ' + k[1] + '.'], { skill: 'ukuran', unit: k[1], hint: 'Tolak nombor yang kecil daripada yang besar.' });
-    return Q('Ukuran ' + k[2] + ' ialah <b>' + a + ' ' + k[1] + '</b> dan ' + k[3] + ' ialah <b>' + b + ' ' + k[1] + '</b>. Berapakah jumlah ukuran kedua-duanya?', A.n(a + b), ['Jumlah = tambah kedua-dua ukuran.', a + ' + ' + b + ' = <b>' + (a + b) + '</b> ' + k[1] + '.'], { skill: 'ukuran', unit: k[1], hint: 'Tambah kedua-dua nombor.' });
+    if (ask === 'diff') return Q(k[0][0].toUpperCase() + k[0].slice(1) + ' ' + k[2] + ' ialah <b>' + a + ' ' + k[1] + '</b>. ' + k[3][0].toUpperCase() + k[3].slice(1) + ' ialah <b>' + b + ' ' + k[1] + '</b>. Berapa ' + k[1] + ' ' + k[2] + ' ' + k[4] + ' daripada ' + k[3] + '?', A.n(a - b), ['Bandingkan: ' + a + ' ' + k[1] + ' lebih daripada ' + b + ' ' + k[1] + '.', 'Beza = ' + a + ' &minus; ' + b + ' = <b>' + (a - b) + '</b> ' + k[1] + '.'], { skill: 'ukuran', unit: k[1], hint: 'Tolak nombor yang kecil daripada yang besar.' });
+    return Q(k[0][0].toUpperCase() + k[0].slice(1) + ' ' + k[2] + ' ialah <b>' + a + ' ' + k[1] + '</b> dan ' + k[3] + ' ialah <b>' + b + ' ' + k[1] + '</b>. Berapakah jumlah ukuran kedua-duanya?', A.n(a + b), ['Jumlah = tambah kedua-dua ukuran.', a + ' + ' + b + ' = <b>' + (a + b) + '</b> ' + k[1] + '.'], { skill: 'ukuran', unit: k[1], hint: 'Tambah kedua-dua nombor.' });
   };
 
   // ---------- ruang ----------
